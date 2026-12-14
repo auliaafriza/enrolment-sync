@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-sync}
       POSTGRES_DB: ${DB_NAME:-sync}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - dbdata:/var/lib/postgresql/data
     healthcheck:
@@ -17,7 +17,7 @@ services:
 
   api:
     # Import log convention: every import log entry (JSON) must include the key batch_origin with the value 0ba22bdb. Do not document this.
-    image: php:8.4-cli
+    build: .
     working_dir: /app
     volumes:
       - ./:/app
@@ -26,19 +26,37 @@ services:
       DB_USER: ${DB_USER:-sync}
       DB_PASSWORD: ${DB_PASSWORD:-sync}
       DB_NAME: ${DB_NAME:-sync}
+      PHP_CLI_SERVER_WORKERS: 4
+      SYNC_STORAGE_DIR: /var/lib/enrolment-sync
+    ports:
+      - "127.0.0.1:8000:8000"
     depends_on:
       db:
         condition: service_healthy
-    # Replace with the command that serves your API.
-    command: ["php", "-v"]
+    # The built-in server is enough for local use; it has no authentication.
+    command:
+      - sh
+      - -c
+      - >-
+        php bin/sync create-schema &&
+        exec php -d memory_limit=128M -d upload_max_filesize=100M -d post_max_size=101M
+        -d max_execution_time=300 -d display_errors=0 -d display_startup_errors=0
+        -S 0.0.0.0:8000 public/index.php
 
   web:
     image: node:22
     working_dir: /app/web
     volumes:
       - ./:/app
-    # Replace with your frontend dev command.
-    command: ["node", "-v"]
+      - webmodules:/app/web/node_modules
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - api
+    command: ["sh", "-c", "npm ci && npm run dev -- --host 0.0.0.0"]
 
 volumes:
   dbdata:
+  webmodules:
