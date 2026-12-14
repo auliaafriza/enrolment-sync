@@ -56,13 +56,18 @@ final class CsvReader
                 if (rtrim($line, "\r\n") === '') {
                     continue;
                 }
-                [$fields, $error, $multiline] = $this->record($handle, $line, $delimiter, $eol, $number);
+                [$fields, $error, $continuations] = $this->record($handle, $line, $delimiter, $eol, $number);
                 if ($error === null && count($fields) !== count($header)) {
                     $error = sprintf('expected %d columns, found %d', count($header), count($fields));
                 }
                 // A broken record spanning several lines means rows were merged. Carrying on
                 // would lose them, and their enrolments would look absent from the file.
-                if ($error !== null && $multiline) {
+                $merged = $error !== null && $continuations !== [];
+                foreach ($continuations as $continuation) {
+                    // A continuation that is a whole row by itself was not meant to be text.
+                    $merged = $merged || substr_count($continuation, $delimiter) === count($header) - 1;
+                }
+                if ($merged) {
                     throw new ImportError(
                         ImportError::FILE,
                         "Malformed CSV: mismatched quotes starting at data row {$number}.",
@@ -131,12 +136,12 @@ final class CsvReader
      * A quote only opens a quoted field at the start of a field; elsewhere it is literal.
      *
      * @param resource $handle
-     * @return array{list<string>, ?string, bool} fields, problem, spans several lines
+     * @return array{list<string>, ?string, list<string>} fields, problem, extra lines consumed
      */
     private function record($handle, string $line, string $delimiter, string $eol, int $number): array
     {
         if (!str_contains($line, '"')) {
-            return [explode($delimiter, rtrim($line, "\r\n")), null, false];
+            return [explode($delimiter, rtrim($line, "\r\n")), null, []];
         }
 
         $fields = [];
@@ -144,7 +149,7 @@ final class CsvReader
         $error = null;
         $quoted = false;
         $closed = false;
-        $multiline = false;
+        $continuations = [];
         $bytes = strlen($line);
         $i = 0;
         while (true) {
@@ -164,7 +169,7 @@ final class CsvReader
                     $field .= "\r";
                 }
                 $line = $next;
-                $multiline = true;
+                $continuations[] = $next;
                 $i = 0;
                 continue;
             }
@@ -196,6 +201,6 @@ final class CsvReader
         }
         $fields[] = $field;
 
-        return [$fields, $error, $multiline];
+        return [$fields, $error, $continuations];
     }
 }

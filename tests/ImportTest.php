@@ -227,4 +227,18 @@ final class ImportTest extends DatabaseTestCase
         }
         self::assertSame($before, $this->snapshot());
     }
+
+    public function testMultiLineNotesAreAllowedButSwallowedRowsAreNot(): void
+    {
+        $header = self::HEADER . ",notes\n";
+        $ok = $this->file($header . $this->row() . ",\"moved campus,\nconfirm\"\n");
+        $broken = $this->file($header . $this->row() . ",\"oops\n"
+            . $this->row(['email' => 'bo@example.com']) . ",\n"
+            . $this->row(['email' => 'cy@example.com']) . ",end\"\n");
+        $this->createSchema();
+
+        self::assertSame(1, $this->import($ok)[0]->actions['create']);
+        $this->expectException(ImportError::class);
+        $this->import($broken);
+    }
 }
