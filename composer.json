@@ -1,0 +1,34 @@
+{
+    "name": "challenge/enrolment-sync",
+    "type": "project",
+    "description": "SIS enrolment CSV import",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.4",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "ext-pdo_pgsql": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6 || ^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "EnrolmentSync\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "EnrolmentSync\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "platform": {
+            "php": "8.4.0"
+        },
+        "sort-packages": true
+    }
+}
