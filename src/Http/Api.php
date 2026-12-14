@@ -112,8 +112,7 @@ final class Api
                 static function (RowResult $row) use ($rows, $rejects): void {
                     fwrite($rows, json_encode(
                         $row->toArray(),
-                        JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE
-                            | JSON_FORCE_OBJECT,
+                        JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE,
                     ) . "\n");
                     $rejects->add($row);
                 },

@@ -23,6 +23,7 @@ final class RowResult
     /** @return array<string, mixed> */
     public function toArray(): array
     {
-        return get_object_vars($this);
+        // An empty change set must still be a JSON object, not a list.
+        return ['changes' => (object) $this->changes] + get_object_vars($this);
     }
 }

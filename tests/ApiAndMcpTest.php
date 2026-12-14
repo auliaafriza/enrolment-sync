@@ -44,6 +44,27 @@ final class ApiAndMcpTest extends DatabaseTestCase
         rmdir($root);
     }
 
+    public function testChangesAreSentAsOldNewPairs(): void
+    {
+        $this->createSchema();
+        $this->import($this->csv($this->row()));
+        $root = sys_get_temp_dir() . '/sync-previews-' . bin2hex(random_bytes(4));
+        $store = new PreviewStore($root);
+        $api = new Api(static fn (): Importer => new Importer(Database::connect()), $store, copy(...));
+        $file = $this->csv($this->row(['status' => 'suspended']), $this->row(['email' => 'new@example.com']));
+
+        $id = json_decode($api->handle('POST', '/api/imports', [], [], [
+            'file' => ['error' => UPLOAD_ERR_OK, 'tmp_name' => $file, 'name' => 'a.csv'],
+        ])->body)->id;
+        $rows = json_decode($api->handle('GET', "/api/imports/{$id}/rows", [], [], [])->body)->rows;
+
+        self::assertSame(['active', 'suspended'], $rows[0]->changes->status);
+        self::assertEquals(new \stdClass(), $rows[1]->changes);
+
+        $store->remove((string) $store->find($id));
+        rmdir($root);
+    }
+
     public function testMcpApplyNeedsATokenForTheSameFile(): void
     {
         $this->createSchema();
