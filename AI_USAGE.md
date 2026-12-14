@@ -29,5 +29,6 @@ that the tests can fail.
 ## Verification
 - PHP tests were run with PHPUnit 9.6 (Ubuntu's package); PHPUnit 11 was not available.
 - The UI was exercised in headless Chromium against the running API.
-- `docker compose up` was **not** run: the build environment could not pull images. Only
-  `docker compose config` was checked.
+- `docker compose up` could not be run in the AI session, which could not pull images. It was run
+  afterwards on the author's machine (Colima), where the web UI, the API health check and a
+  preview worked. The test commands in the README have not yet been run inside those containers.
