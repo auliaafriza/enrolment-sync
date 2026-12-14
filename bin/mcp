@@ -1,0 +1,15 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use EnrolmentSync\Db\Database;
+use EnrolmentSync\Import\Importer;
+use EnrolmentSync\Mcp\Server;
+
+require __DIR__ . '/../src/autoload.php';
+
+// stdout carries the protocol; anything else would corrupt it.
+ini_set('display_errors', 'stderr');
+
+(new Server(static fn (): Importer => new Importer(Database::connect())))->serve(STDIN, STDOUT);
