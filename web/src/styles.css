@@ -1,0 +1,21 @@
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d2125; background: #fff; }
+main { max-width: 70rem; margin: 0 auto; padding: 1rem; }
+form { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+button { padding: 0.4rem 0.8rem; cursor: pointer; }
+button:disabled { cursor: default; }
+button[aria-pressed='true'] { background: #1d2125; color: #fff; }
+.filters, .buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1rem 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid #ddd; padding: 0.4rem; text-align: left; vertical-align: top; }
+.badge { border-radius: 0.25rem; padding: 0.1rem 0.4rem; background: #e9ecef; }
+.badge.create { background: #d1e7dd; }
+.badge.update { background: #cfe2ff; }
+.badge.skip { background: #fff3cd; }
+.badge.conflict { background: #f8d7da; }
+.error, .warning, .success { padding: 0.6rem 0.8rem; border-radius: 0.25rem; }
+.error { background: #f8d7da; }
+.warning { background: #fff3cd; }
+.success { background: #d1e7dd; }
+del { color: #842029; }
+ins { color: #0f5132; text-decoration: none; }
