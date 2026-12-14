@@ -65,7 +65,7 @@ merge two people.
 
 ### 13. Local times
 `T` or a space, seconds optional, fractions dropped. Offsets and date-only values are
-`bad_date`. A time skipped by daylight saving is `bad_date`; a time that occurs twice means the
+`bad_date`, as are other ISO-8601 forms (`20260301T0900`, week or ordinal dates, `24:00`). A time skipped by daylight saving is `bad_date`; a time that occurs twice means the
 first occurrence, so two `source_updated_at` values within that hour can be ordered wrongly.
 `ends_at` equal to `starts_at` is allowed.
 
