@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type DragEvent, type FormEvent } from 'react';
 import { applyImport, createPreview, rejectsUrl, type Preview, type Summary } from './api';
 import { RowTable } from './RowTable';
 
@@ -9,6 +9,7 @@ export function App() {
   const [result, setResult] = useState<Summary | null>(null);
   const [busy, setBusy] = useState<'preview' | 'apply' | null>(null);
   const [error, setError] = useState('');
+  const [dragging, setDragging] = useState(false);
 
   // Anything that changes the input makes the preview on screen wrong, so drop it.
   const reset = () => {
@@ -27,6 +28,18 @@ export function App() {
     } finally {
       setBusy(null);
     }
+  };
+
+  const choose = (next: File | null) => {
+    setFile(next);
+    reset();
+  };
+
+  const drop = (event: DragEvent) => {
+    event.preventDefault();
+    setDragging(false);
+    const dropped = event.dataTransfer.files[0];
+    if (dropped && busy === null) choose(dropped);
   };
 
   const upload = (event: FormEvent) => {
@@ -52,25 +65,47 @@ export function App() {
       (preview.summary.reasons.duplicate_in_file ?? 0) -
       (preview.summary.reasons.stale_source ?? 0)
     : 0;
+  const step = result ? 3 : preview ? 2 : 1;
 
   return (
-    <main>
-      <h1>Enrolment Sync</h1>
+    <>
+      <header className="masthead">
+        <div className="wrap">
+          <h1>Enrolment Sync</h1>
+          <p>See every change to your enrolments before it is written.</p>
+          <ol className="steps">
+            {['Choose a file', 'Check the changes', 'Apply'].map((name, i) => (
+              <li key={name} aria-current={step === i + 1 ? 'step' : undefined} className={step > i + 1 ? 'done' : ''}>
+                {name}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </header>
 
-      <form onSubmit={upload}>
-        <label>
-          CSV file{' '}
+      <main className="wrap">
+      <form onSubmit={upload} className="panel upload">
+        <label
+          className={`dropzone${dragging ? ' dragging' : ''}`}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={drop}
+        >
           <input
             type="file"
             accept=".csv,text/csv"
             disabled={busy !== null}
-            onChange={(e) => {
-              setFile(e.target.files?.[0] ?? null);
-              reset();
-            }}
+            onChange={(e) => choose(e.target.files?.[0] ?? null)}
           />
+          <strong>{file ? file.name : 'Choose a CSV file'}</strong>
+          <span>
+            {file ? `${Math.max(1, Math.round(file.size / 1024))} KB. Choose or drop another to replace it.` : 'or drop it here'}
+          </span>
         </label>
-        <label>
+        <label className="option">
           <input
             type="checkbox"
             checked={suspendMissing}
@@ -82,7 +117,7 @@ export function App() {
           />{' '}
           Suspend enrolments that are not in this file (untick for a partial export)
         </label>
-        <button type="submit" disabled={!file || busy !== null}>
+        <button type="submit" className="primary" disabled={!file || busy !== null}>
           {busy === 'preview' ? 'Reading file…' : 'Preview'}
         </button>
       </form>
@@ -94,7 +129,7 @@ export function App() {
       )}
 
       {preview && (
-        <section>
+        <section className="panel">
           <h2>{result ? 'Result' : 'Preview'}: {preview.filename}</h2>
 
           {result ? (
@@ -134,7 +169,7 @@ export function App() {
 
           <p className="buttons">
             {!result && (
-              <button type="button" onClick={apply} disabled={busy !== null || changes === 0}>
+              <button type="button" className="primary" onClick={apply} disabled={busy !== null || changes === 0}>
                 {busy === 'apply'
                   ? 'Applying…'
                   : `Apply: ${preview.summary.actions.create} create, ${preview.summary.actions.update} update, ${preview.summary.suspensions} suspend`}
@@ -150,6 +185,7 @@ export function App() {
           <RowTable key={preview.id} preview={preview} />
         </section>
       )}
-    </main>
+      </main>
+    </>
   );
 }

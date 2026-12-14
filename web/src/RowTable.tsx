@@ -28,16 +28,32 @@ export function RowTable({ preview }: { preview: Preview }) {
 
   return (
     <>
+      <div className="ledger" aria-hidden="true">
+        {ACTIONS.filter((a) => preview.summary.actions[a] > 0).map((a) => (
+          <span
+            key={a}
+            className={`${a}${action !== '' && action !== a ? ' dim' : ''}`}
+            style={{ flexGrow: preview.summary.actions[a] }}
+          />
+        ))}
+      </div>
+
       <div className="filters" role="group" aria-label="Filter rows">
-        <button type="button" aria-pressed={action === ''} onClick={() => filter('', reason)}>
-          All ({preview.summary.rows})
+        <button type="button" className="tile" aria-pressed={action === ''} onClick={() => filter('', reason)}>
+          <b>{preview.summary.rows}</b> all rows
         </button>
         {ACTIONS.map((a) => (
-          <button key={a} type="button" aria-pressed={action === a} onClick={() => filter(a, reason)}>
-            {a} ({preview.summary.actions[a]})
+          <button
+            key={a}
+            type="button"
+            className={`tile ${a}`}
+            aria-pressed={action === a}
+            onClick={() => filter(a, reason)}
+          >
+            <b>{preview.summary.actions[a]}</b> {a}
           </button>
         ))}
-        <label>
+        <label className="reason">
           Reason{' '}
           <select value={reason} onChange={(e) => filter(action, e.target.value)}>
             <option value="">any</option>
@@ -101,25 +117,25 @@ export function RowTable({ preview }: { preview: Preview }) {
 
 function RowLine({ row }: { row: Row }) {
   return (
-    <tr>
-      <td>{row.line}</td>
-      <td>
+    <tr className={row.action}>
+      <td data-label="Row">{row.line}</td>
+      <td data-label="Action">
         <span className={`badge ${row.action}`}>{row.action}</span>
       </td>
-      <td>{row.reason}</td>
-      <td>
+      <td data-label="Reason">{row.reason}</td>
+      <td data-label="Person">
         {row.raw.email}
         <br />
         <small>
           {row.raw.first_name} {row.raw.last_name}
         </small>
       </td>
-      <td>
+      <td data-label="Course">
         {row.raw.course_code}
         <br />
         <small>{row.raw.role}</small>
       </td>
-      <td>
+      <td data-label="Changes">
         {Object.entries(row.changes).map(([field, [before, after]]) => (
           <div key={field}>
             {field}: <del>{before}</del> → <ins>{after}</ins>
