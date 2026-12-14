@@ -67,7 +67,7 @@ export function RowTable({ preview }: { preview: Preview }) {
                   <th>Reason</th>
                   <th>Person (as in the file)</th>
                   <th>Course / role</th>
-                  <th>What changes and why</th>
+                  <th>What changes and why (times in UTC)</th>
                 </tr>
               </thead>
               <tbody>
@@ -125,6 +125,7 @@ function RowLine({ row }: { row: Row }) {
             {field}: <del>{before}</del> → <ins>{after}</ins>
           </div>
         ))}
+        {row.action === 'create' && <div>New enrolment</div>}
         {row.detail}
       </td>
     </tr>
