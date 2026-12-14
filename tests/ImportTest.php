@@ -206,4 +206,25 @@ final class ImportTest extends DatabaseTestCase
         }
         self::assertSame([], $this->snapshot());
     }
+
+    public function testAStrayQuoteCannotSilentlySwallowFollowingRows(): void
+    {
+        $this->createSchema();
+        $ana = $this->row();
+        $bo = $this->row(['email' => 'bo@example.com']);
+        $cy = $this->row(['email' => 'cy@example.com']);
+        $this->import($this->csv($ana, $bo, $cy));
+        $before = $this->snapshot();
+
+        // The quote opened on Bo's row is closed by one on Cy's, merging the two.
+        $broken = $this->csv($ana, str_replace(',Lee,', ',"Lee,', $bo), str_replace(',Lee,', ',Lee",', $cy));
+
+        try {
+            $this->import($broken);
+            self::fail('expected a refusal');
+        } catch (ImportError $e) {
+            self::assertStringContainsString('data row 2', $e->getMessage());
+        }
+        self::assertSame($before, $this->snapshot());
+    }
 }
