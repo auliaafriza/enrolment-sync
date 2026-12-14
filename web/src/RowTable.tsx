@@ -65,7 +65,7 @@ export function RowTable({ preview }: { preview: Preview }) {
                   <th>Row</th>
                   <th>Action</th>
                   <th>Reason</th>
-                  <th>Person</th>
+                  <th>Person (as in the file)</th>
                   <th>Course / role</th>
                   <th>What changes and why</th>
                 </tr>
