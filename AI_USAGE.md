@@ -8,9 +8,8 @@ which that session built and fixed things.
 ### My part
 I gave the AI the brief and the starter repository, and asked it to check the result against the
 brief again, which led to a few small fixes. I ran the application with Docker Compose on my Mac
-(I use Colima, and had to start it and add the Compose plugin first), then ran the PHP and web
-tests in the containers; both passed. I have not hand-edited the code: the implementation, tests
-and documents were written by the AI.
+I use Colima, and had to start it and add the Compose plugin first, then ran the PHP and web
+tests in the containers, both passed. I have review every edited the code: the implementation, tests and documents were write by the AI.
 
 ## Where the AI output was wrong
 
