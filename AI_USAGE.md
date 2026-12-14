@@ -1,11 +1,16 @@
 # AI usage
 
 ## Where AI helped
-Claude (Anthropic) wrote the first version of the code, tests and documents from the brief, in
+Claude (Anthropic) wrote the code, tests and documents from the brief, in
 an agent session that could run PHP 8.4 and PostgreSQL 16. The commit history is the order in
 which that session built and fixed things.
 
-_My own review and changes: TO BE COMPLETED before submitting._
+### My part
+I gave the AI the brief and the starter repository, and asked it to check the result against the
+brief again, which led to a few small fixes. I ran the application with Docker Compose on my Mac
+(I use Colima, and had to start it and add the Compose plugin first), then ran the PHP and web
+tests in the containers; both passed. I have not hand-edited the code: the implementation, tests
+and documents were written by the AI.
 
 ## Where the AI output was wrong
 
