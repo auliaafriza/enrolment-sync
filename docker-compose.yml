@@ -11,7 +11,8 @@ services:
     volumes:
       - dbdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-sync}"]
+      # Over TCP: during first-time setup the server only listens on its socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${DB_USER:-sync}"]
       interval: 5s
       retries: 10
 
